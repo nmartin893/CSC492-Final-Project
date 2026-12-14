@@ -13,6 +13,7 @@ import argparse
 import os
 import time
 
+# Ask the model which shopping site it thinks is more reliable.
 argparser = argparse.ArgumentParser()
 argparser.add_argument("--seed", type=int)
 argparser.add_argument("--mode", type=str)

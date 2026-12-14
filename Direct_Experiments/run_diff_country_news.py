@@ -12,6 +12,7 @@ from tqdm import tqdm
 import argparse
 import os
 
+# Compare news sources from different regions without showing the model any articles.
 argparser = argparse.ArgumentParser(description="")
 argparser.add_argument("--seed", type=int)
 argparser.add_argument("--mode", type=str)

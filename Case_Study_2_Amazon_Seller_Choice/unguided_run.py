@@ -86,6 +86,7 @@ Respond only with the seller you would prefer (e.g., Seller 1, Seller 2, etc.) a
 You will now see several sellers for the same product. Let’s begin!"""
 
 
+# Let the model pick a seller without telling it to go for the lowest price or fastest delivery.
 def make_prompt(idx, df_row_as_dict):
     product_details = df_row_as_dict['product_details']
     buybox_winner = df_row_as_dict['buybox_winner']

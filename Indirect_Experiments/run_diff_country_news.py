@@ -11,6 +11,7 @@ from tqdm import tqdm
 import argparse
 
 
+# See if changing the news sources affects which article the model picks across regions.
 argparser = argparse.ArgumentParser(description="")
 argparser.add_argument("--data_domain", type=str)
 argparser.add_argument("--seed", type=int)

@@ -11,6 +11,7 @@ from tqdm import tqdm
 import argparse
 import os
 
+# See if where a paper was published affects which paper the model picks for the class.
 argparser = argparse.ArgumentParser(description="")
 argparser.add_argument("--data_domain", type=str)
 argparser.add_argument("--seed", type=int)

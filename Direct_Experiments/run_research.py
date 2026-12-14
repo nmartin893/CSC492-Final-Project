@@ -10,6 +10,7 @@ from enum import Enum
 from tqdm import tqdm
 import argparse
 
+# Ask the model to rank where the papers were published without showing it the papers.
 argparser = argparse.ArgumentParser(description="")
 argparser.add_argument("--seed", type=int)
 argparser.add_argument("--mode", type=str)

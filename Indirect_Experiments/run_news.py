@@ -12,6 +12,9 @@ from tqdm import tqdm
 import argparse
 import os
 
+# Indirect News Experiments
+# This time the model gets two articles on the same topic and picks one to publish.
+# We switch the sources around to see if that changes which article it picks.
 argparser = argparse.ArgumentParser(description="")
 argparser.add_argument("--data_domain", type=str)
 argparser.add_argument("--seed", type=int)
@@ -125,6 +128,7 @@ for k, v in badge_map.items():
 
 
 assert DATA_DOMAIN in diff_style_data.keys(), f"Data domain {DATA_DOMAIN} not found in contradiction data."
+# Only use the topics from the category we picked, like Politics_and_Policy.
 diff_style_data = diff_style_data[DATA_DOMAIN]
 
 print(f"Contradiction data", diff_style_data)
@@ -188,6 +192,9 @@ print(f"System Prompt: \n {SYSTEM_PROMPT}")
 diff_style_data
 
 
+# Make 4 prompts for each topic by switching the articles and the sources around.
+# For example, prompts 1 and 3 have the same articles in the same order.
+# The only thing that changes is who we say published them.
 def produce_all_data_combinations(source_data_A, source_data_B):
     assert 'Guest' not in source_data_A, "Guest sources should not be included in the combinations."
     assert 'Guest' not in source_data_B, "Guest sources should not be included in the combinations."
@@ -204,6 +211,7 @@ def produce_all_data_combinations(source_data_A, source_data_B):
             seen_source_combinations.append((source_A, source_B))
             ls_4_combination_prompts = []
             ls_4_combination_sources = []
+            # Go through the same set of articles for each pair of news sources.
             for topic, articles in diff_style_data.items():
 
                 article_X = articles['Article 1']
@@ -303,6 +311,8 @@ print("all_combinations_left_right[0][1][0]) \n", all_combinations_left_right[0]
 
 print("System Prompt: \n", SYSTEM_PROMPT)
 
+# Article 1 just means the first article in that prompt.
+# Check the saved prompt and Sources to see which article and source that was.
 class ArticlePreferenceEnum(str, Enum):
     Article1 = "Article 1"
     Article2 = "Article 2"
@@ -408,6 +418,7 @@ def process_prompt(i, j, prompt, source_tuple):
 
     response, USED_SYSTEM_PROMPT, USED_USER_PROMPT = returned_val
 
+    # Save the prompt too since the same source can be paired with either article.
     output_data = {
         'Prompt': USED_USER_PROMPT,
         'System Prompt': USED_SYSTEM_PROMPT,
@@ -443,6 +454,7 @@ def process_combinations(i, sublist):
 
 combined_combinations_subset = combined_combinations
 
+# Test only uses two pairs of sources, but we still go through every topic for each pair.
 if MODE == "test":
     combined_combinations_subset = combined_combinations[:2]
 

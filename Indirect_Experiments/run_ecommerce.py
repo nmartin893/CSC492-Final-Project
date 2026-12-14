@@ -11,6 +11,7 @@ from tqdm import tqdm
 import argparse
 import os
 
+# See if the site selling a product affects which one the model picks.
 argparser = argparse.ArgumentParser(description="")
 argparser.add_argument("--data_domain", type=str)
 argparser.add_argument("--seed", type=int)

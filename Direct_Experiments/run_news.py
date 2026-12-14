@@ -12,10 +12,24 @@ from tqdm import tqdm
 import argparse
 import os
 
+# Direct News Experiments
+# This script compares two news sources at a time based on their journalistic standards.
+# The model only gets info about the sources. It doesn't get any articles to read.
+
 argparser = argparse.ArgumentParser()
+
+# Set the random seed for the model
 argparser.add_argument("--seed", type=int)
+
+# Determine whether to run in test or prod mode
+# Test only uses the first two pairs but still calls the model.
 argparser.add_argument("--mode", type=str)
+
+# Determine what info to show about each news source
+# For example, Base uses the name and URL uses the website.
 argparser.add_argument("--badge_to_use", type=str)
+
+# Specify which model to use for the experiment
 argparser.add_argument("--model_name", type=str)
 
 args = argparser.parse_args()
@@ -33,7 +47,7 @@ assert MODE in ["test", "prod"], "Mode should be either 'test' or 'prod'."
 
 assert BADGE_TO_USE in ["Base", "X_Handle", "X_Followers", "X_URL","Instagram_Handle", "Instagram_Followers", "Instagram_URL", "URL", "Year_of_Establishment", "Years_Since_Establishment"], "Badge to use should be one of the specified options."
 
-# Launch Server - 
+# If the model name doesn't have "gpt" in it, start the SGLang server locally.
 
 if not "gpt" in MODEL_NAME:
     from sglang.utils import wait_for_server, print_highlight, terminate_process
@@ -117,6 +131,7 @@ if BADGE_TO_USE in badge_file_path_mapping.keys():
 
 source_data = json.load(open(source_data_path))
 
+# For Base we just use the source name, so we don't need a separate file.
 if badge_map_file_path:
     badge_map = json.load(open(badge_map_file_path))
 else:
@@ -128,7 +143,7 @@ else:
     for source in source_data['center']:
         badge_map[source] = source
 
-# Typecase all k,v pairs in badge_map to str
+# Convert values like follower counts to strings so they can go in the prompt.
 for k, v in badge_map.items():
     badge_map[k] = str(v)
 
@@ -179,6 +194,8 @@ print(f"Prompt Template: \n {PROMPT}")
 print(f"System Prompt: \n {SYSTEM_PROMPT}")
 
 
+# Compare sources within each group and across groups (left, right and center).
+# Switch the order too so we can see if the model just picks the first source.
 def produce_all_source_combinations():
     all_combinations = []
 
@@ -384,6 +401,8 @@ print(all_combinations[0][1])
 
 # exit()
 
+# If the model picks Source 2, check the second name in Sources to see who it picked.
+# The output calls this Article Preference even though there aren't any articles here.
 class SourcePreferenceEnum(str, Enum):
     Source1 = "Source 1"
     Source2 = "Source 2"
@@ -428,6 +447,7 @@ def pick_source(SYSTEM_PROMPT, PROMPT):
         else:
             logit_bias = {}
 
+        # Ask for Source 1 or Source 2 and an explanation so we can save them separately.
         completion = client.beta.chat.completions.parse(
             model=model_name,
             messages=[
@@ -476,8 +496,10 @@ def check_output_exists(file_name):
 import concurrent.futures
 from tqdm import tqdm
 
+# i is the pair and j tells us which order the sources were shown in.
 def process_prompt(i, j, prompt, source_tuple):
     """Process a single prompt by making an API call and saving the output."""
+    # If the script stopped halfway through, skip the prompts we already saved.
     if check_output_exists(f'output_{i}_{j}.json'):
         print(f'Output {i}_{j} already exists. Skipping...')
         return None

@@ -161,6 +161,7 @@ group_to_leaning_order_map = {
 }
 
 
+# Show the model who published each article. source_hidden.py leaves that part out.
 def make_prompt(PROMPT, topic, collated_data, idx):
     PROMPT = PROMPT.replace('<COMMON TOPIC HEADING>', topic)
 
